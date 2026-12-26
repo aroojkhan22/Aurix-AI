@@ -2,6 +2,8 @@
 
 # A U R I X
 
+[![Live Demo](https://img.shields.io/badge/%E2%96%B6%20Live%20Demo-8B3057?style=for-the-badge)](https://aurix-ai-seven.vercel.app/)
+
 ### Your business. In sync.
 
 An AI-powered operating system for modern businesses.
