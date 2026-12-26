@@ -22,6 +22,7 @@ export function onIdentityChange(owner:string){
  return ()=>data.subscription.unsubscribe()
 }
 export function Login({ open }: { open: () => void }) {
+  const [active, setActive] = useState(false);
   const [visible, set] = useState(false),
     [sent, S] = useState(false),
     [busy, B] = useState(false),
@@ -29,6 +30,7 @@ export function Login({ open }: { open: () => void }) {
     [token, T] = useState(""),
     [error, M] = useState(""),
     [wait, W] = useState(0);
+  useEffect(()=>{if(visible) void authHeaders().then(h=>setActive(!!h.Authorization)).catch(()=>setActive(false))},[visible]);
   useEffect(() => {
     if (wait) {
       const t = setTimeout(() => W(wait - 1), 1000);
@@ -72,38 +74,10 @@ export function Login({ open }: { open: () => void }) {
   }
   return (
     <>
-      <style>{`
-        .landing header {flex-wrap:wrap;gap:12px;height:auto;min-height:86px}
-        .aurix-login {display:flex;gap:8px;align-items:center}
-        .aurix-google {background:white;color:#342233;border-radius:50px;white-space:nowrap}
-        @media(max-width:960px){.landing header nav {display:none}}
-        @media(max-width:540px){
-          .landing header{padding-block:14px}
-          .aurix-login{width:100%;flex-wrap:wrap}
-          .aurix-login button{flex:1 0 auto;font-size:13px;padding:11px 12px}
-        }
-      `}</style>
-      <div className="aurix-login">
-      {googleEnabled && <button className="aurix-google" type="button" disabled={busy}
-        onClick={()=>{if(!client){set(true);return} S(false);void act("google")}}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth="4">
-          <path d="M5 8A8 8 0 0 1 17.5 6" stroke="#ea4335"/>
-          <path d="M5 8A8 8 0 0 0 5 16" stroke="#fbbc05"/>
-          <path d="M5 16A8 8 0 0 0 17.5 18" stroke="#34a853"/>
-          <path d="M17.5 18Q20 16 20 12H12" stroke="#4285f4"/>
-        </svg>
-        Continue with Google
-      </button>}
-      <button
-        className="solid"
-        onClick={async () => {
-          if ((await authHeaders()).Authorization) open();
-          else set(true);
-        }}
-      >
+      <button className="solid" type="button" aria-haspopup="dialog"
+        onClick={() => {M(""); set(true);}}>
         Sign in
       </button>
-      </div>
       {visible &&
         createPortal(
           <div
@@ -177,9 +151,15 @@ export function Login({ open }: { open: () => void }) {
                     disabled={busy || !googleEnabled}
                     onClick={() => act("google")}
                   >
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" strokeWidth="4">
+          <path d="M5 8A8 8 0 0 1 17.5 6" stroke="#ea4335"/>
+          <path d="M5 8A8 8 0 0 0 5 16" stroke="#fbbc05"/>
+          <path d="M5 16A8 8 0 0 0 17.5 18" stroke="#34a853"/>
+          <path d="M17.5 18Q20 16 20 12H12" stroke="#4285f4"/>
+        </svg>
                     {googleEnabled?"Continue with Google":"Google sign-in · setup pending"}
                   </button>
-                  {!useCode && <small>Private pilot · use your Supabase team email. Open the email on this computer.</small>}
+                  <small style={{textAlign:"center"}}>or continue with email</small>
                   <label>
                     Email address
                     <input
@@ -199,7 +179,7 @@ export function Login({ open }: { open: () => void }) {
               )}
               {error && <p role="alert">{error}</p>}
               <button type="button" onClick={()=>open()}>
-                Explore temporary demo
+                {active?"Open my workspace":"Explore temporary demo"}
               </button>
             </form>
           </div>,
